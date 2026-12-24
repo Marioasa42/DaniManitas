@@ -1,0 +1,242 @@
+---
+// Fotos colocadas como un alicatado: filas de la misma altura, junta fina y sin
+// recortar apenas nada. Cada foto ocupa según su proporción. Al pulsarla se
+// abre en grande; sin JavaScript, el enlace lleva a la imagen.
+import { getImage, Picture } from 'astro:assets';
+import Icono from './Icono.astro';
+import { foto, type FotoId } from '../data/fotos';
+
+interface Props {
+  fotos: FotoId[];
+  /** Altura orientativa de fila en píxeles. */
+  alto?: number;
+  /** Estira la última fila hasta el borde. Para grupos elegidos a mano que ya cuadran. */
+  completa?: boolean;
+  /** Cuántas fotos se ven nada más entrar y deben cargar sin esperar. */
+  urgentes?: number;
+}
+
+const { fotos, alto = 300, completa = false, urgentes = 0 } = Astro.props;
+
+const piezas = await Promise.all(
+  fotos.map(async (id) => {
+    const f = foto(id);
+    const real = f.src.width / f.src.height;
+    // Las muy altas o muy apaisadas se recortan un poco para no romper la fila.
+    const proporcion = Math.min(Math.max(real, 0.72), 1.9);
+    const grande = await getImage({ src: f.src, width: Math.min(f.src.width, 1600), format: 'webp', quality: 82 });
+    return { ...f, proporcion: Number(proporcion.toFixed(3)), grande };
+  })
+);
+---
+
+<ul class:list={['alicatado', { completa }]} data-alicatado style={`--alto: ${alto}px`}>
+  {piezas.map((f, i) => (
+    <li style={`--p: ${f.proporcion}`} class:list={{ ancha: f.proporcion > 1.1 }} data-categoria={f.categoria}>
+      <figure>
+        <a
+          href={f.grande.src}
+          data-foto
+          data-ancho={f.grande.attributes.width}
+          data-alto={f.grande.attributes.height}
+          data-pie={f.pie}
+        >
+          <Picture
+            src={f.src}
+            alt={f.alt}
+            widths={[320, 480, 720, 960]}
+            sizes={`(max-width: 700px) ${f.proporcion > 1.1 ? '92vw' : '46vw'}, ${Math.round(f.proporcion * alto * 1.25)}px`}
+            formats={['avif', 'webp']}
+            loading={i < urgentes ? 'eager' : 'lazy'}
+            fetchpriority={i < urgentes ? 'high' : undefined}
+          />
+        </a>
+        <figcaption>{f.pie}</figcaption>
+      </figure>
+    </li>
+  ))}
+</ul>
+
+<dialog class="visor sobre-azul" aria-label="Foto ampliada" data-visor>
+  <img src="data:," alt="" />
+  <div class="mandos">
+    <p aria-live="polite"></p>
+    <button type="button" data-paso="-1" aria-label="Foto anterior"><Icono nombre="atras" talla={24} /></button>
+    <button type="button" data-paso="1" aria-label="Foto siguiente"><Icono nombre="flecha" talla={24} /></button>
+    <button type="button" data-cerrar aria-label="Cerrar"><Icono nombre="cerrar" talla={24} /></button>
+  </div>
+</dialog>
+
+<style>
+  .alicatado {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 8px;
+  }
+
+  /* Rellena la última fila para que las fotos sueltas no se estiren. */
+  .alicatado:not(.completa)::after {
+    content: '';
+    flex: 6 1 0;
+  }
+
+  li {
+    flex: var(--p) 1 calc(var(--p) * var(--alto));
+  }
+
+  li[hidden] {
+    display: none;
+  }
+
+  a {
+    display: block;
+    aspect-ratio: var(--p);
+    overflow: hidden;
+    border-radius: var(--radio);
+    background: var(--junta);
+    cursor: zoom-in;
+  }
+
+  a :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.6s var(--salida);
+  }
+
+  a:hover :global(img) {
+    scale: 1.035;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    padding-right: 12px;
+    font-size: 0.9688rem;
+    line-height: 1.4;
+    color: var(--gris);
+  }
+
+  @media (max-width: 700px) {
+    .alicatado {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-flow: dense;
+      gap: 20px 6px;
+    }
+
+    .alicatado:not(.completa)::after {
+      content: none;
+    }
+
+    .ancha {
+      grid-column: span 2;
+    }
+
+    li:not(.ancha) a {
+      aspect-ratio: 3 / 4;
+    }
+  }
+
+  .visor {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: var(--azul);
+    color: var(--blanco);
+  }
+
+  .visor[open] {
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+
+  .visor img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: clamp(12px, 3vw, 36px) clamp(12px, 3vw, 36px) 0;
+    object-fit: contain;
+  }
+
+  .mandos {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 14px clamp(16px, 3vw, 36px) calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .mandos p {
+    margin-right: auto;
+    line-height: 1.35;
+  }
+
+  .mandos button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border: 0;
+    border-radius: var(--radio);
+    background: rgb(255 255 255 / 0.12);
+    cursor: pointer;
+  }
+
+  .mandos button:hover {
+    background: var(--luz);
+    color: var(--azul);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-alicatado]').forEach((lista) => {
+    const visor = lista.nextElementSibling as HTMLDialogElement;
+    const imagen = visor.querySelector('img')!;
+    const pie = visor.querySelector('p')!;
+    let actual: HTMLAnchorElement;
+
+    const visibles = () => [...lista.querySelectorAll<HTMLAnchorElement>('li:not([hidden]) [data-foto]')];
+
+    const mostrar = (enlace: HTMLAnchorElement) => {
+      actual = enlace;
+      imagen.src = enlace.href;
+      imagen.width = Number(enlace.dataset.ancho);
+      imagen.height = Number(enlace.dataset.alto);
+      imagen.alt = enlace.querySelector('img')?.alt ?? '';
+      pie.textContent = enlace.dataset.pie ?? '';
+    };
+
+    const mover = (paso: number) => {
+      const todas = visibles();
+      mostrar(todas[(todas.indexOf(actual) + paso + todas.length) % todas.length]);
+    };
+
+    lista.addEventListener('click', (e) => {
+      const enlace = (e.target as Element).closest<HTMLAnchorElement>('[data-foto]');
+      if (!enlace || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      mostrar(enlace);
+      visor.showModal();
+      document.documentElement.style.overflow = 'hidden';
+    });
+
+    visor.addEventListener('click', (e) => {
+      const boton = (e.target as Element).closest('button');
+      if (boton?.dataset.paso) mover(Number(boton.dataset.paso));
+      else if (boton || e.target === imagen) visor.close();
+    });
+
+    visor.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') mover(1);
+      if (e.key === 'ArrowLeft') mover(-1);
+    });
+
+    visor.addEventListener('close', () => {
+      document.documentElement.style.overflow = '';
+      actual?.focus();
+    });
+  });
+</script>

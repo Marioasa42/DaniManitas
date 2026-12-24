@@ -1,0 +1,161 @@
+---
+import { Picture } from 'astro:assets';
+import { foto } from '../data/fotos';
+import { servicios } from '../data/servicios';
+
+const conFoto = servicios.filter((s) => s.slug !== 'manitas-a-domicilio-madrid');
+const arreglos = servicios.find((s) => s.slug === 'manitas-a-domicilio-madrid')!;
+const pendientes = ['Colgar una lámpara', 'Montar un mueble', 'Cambiar un grifo', 'Sellar la ducha', 'Ajustar una puerta'];
+
+// Anclas de la web anterior, para no romper enlaces ya compartidos.
+const anclas: Record<string, string> = {
+  'reforma-de-banos-madrid': 'reformas',
+  'iluminacion-led-madrid': 'iluminacion',
+};
+---
+
+<section id="servicios" class="seccion">
+  <div class="contenedor">
+    <div class="titular">
+      <h2>¿Qué necesita tu casa?</h2>
+    </div>
+
+    <ul class="muestrario">
+      {conFoto.map((s) => {
+        const f = foto(s.portada);
+        return (
+          <li id={anclas[s.slug]}>
+            <div class="marco">
+              <Picture
+                src={f.src}
+                alt={f.alt}
+                widths={[420, 700, 1000]}
+                sizes="(max-width: 700px) 92vw, 50vw"
+                formats={['avif', 'webp']}
+                style={`view-transition-name: foto-${s.slug}`}
+              />
+            </div>
+            <h3><a href={`/${s.slug}`}>{s.titulo}</a></h3>
+            <p>{s.resumen}</p>
+          </li>
+        );
+      })}
+      <li>
+        <div class="marco pendientes" aria-hidden="true">
+          {pendientes.map((t) => <span>{t}</span>)}
+        </div>
+        <h3><a href={`/${arreglos.slug}`}>{arreglos.titulo}</a></h3>
+        <p>{arreglos.resumen}</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .muestrario {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: clamp(40px, 4vw, 60px) 8px;
+  }
+
+  li {
+    position: relative;
+  }
+
+  li:nth-child(1) { grid-column: span 7; }
+  li:nth-child(2) { grid-column: span 5; }
+  li:nth-child(3) { grid-column: span 4; }
+  li:nth-child(4) { grid-column: span 5; }
+  li:nth-child(5) { grid-column: span 3; }
+
+  .marco {
+    height: clamp(280px, 34vw, 500px);
+    overflow: hidden;
+    border-radius: var(--radio);
+    background: var(--junta);
+  }
+
+  li:nth-child(n + 3) .marco {
+    height: clamp(260px, 26vw, 380px);
+  }
+
+  .marco :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.6s var(--salida);
+  }
+
+  li:hover .marco :global(img) {
+    scale: 1.035;
+  }
+
+  .pendientes {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(18px, 1.8vw, 26px);
+    background: var(--luz);
+    font-family: var(--display);
+    font-size: clamp(1.25rem, 1.75vw, 1.6rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    margin-top: 18px;
+    padding-right: 16px;
+  }
+
+  h3 a {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+    transition: text-decoration-color 0.2s;
+  }
+
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  li:hover h3 a {
+    text-decoration-color: var(--verde);
+  }
+
+  li p {
+    margin-top: 6px;
+    padding-right: 24px;
+    max-width: 44ch;
+    color: var(--gris);
+  }
+
+  @media (max-width: 1000px) {
+    li:nth-child(1) { grid-column: span 12; }
+    li:nth-child(n + 2) { grid-column: span 6; }
+
+    li:nth-child(n + 2) .marco {
+      height: clamp(260px, 42vw, 400px);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .muestrario li {
+      grid-column: 1 / -1;
+    }
+
+    .muestrario li .marco {
+      height: 62vw;
+      min-height: 230px;
+    }
+
+    .muestrario .pendientes {
+      height: auto;
+      gap: 10px;
+      font-size: 1.6rem;
+    }
+  }
+</style>

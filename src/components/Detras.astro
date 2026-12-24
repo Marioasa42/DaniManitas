@@ -1,0 +1,116 @@
+---
+import { Picture } from 'astro:assets';
+import { foto } from '../data/fotos';
+
+const grande = foto('ducha-hornacinas-alicatado-en-obra');
+const pequenas = [
+  {
+    f: foto('cocina-alicatada-tomas-de-agua'),
+    titulo: 'El agua, en su sitio',
+    texto: 'Las tomas, el desagüe y los enchufes quedan listos antes de que lleguen los muebles.',
+  },
+  {
+    f: foto('cuadro-electrico-dos-filas'),
+    titulo: 'El cuadro, ordenado',
+    texto: 'Cada línea con su automático, para saber qué ha saltado sin ir a ciegas.',
+  },
+];
+---
+
+<section class="seccion seccion--yeso">
+  <div class="contenedor rejilla">
+    <figure class="grande">
+      <Picture src={grande.src} alt={grande.alt} widths={[420, 719]} sizes="(max-width: 820px) 92vw, 38vw" formats={['avif', 'webp']} />
+      <figcaption>
+        <h3>Azulejos a ras</h3>
+        <p>Estos calzos mantienen las piezas a la misma altura mientras agarra el cemento cola. Luego se quitan y no queda ni un escalón.</p>
+      </figcaption>
+    </figure>
+
+    <div class="lado">
+      <div class="titular">
+        <h2>Lo que no se ve también se hace bien</h2>
+        <p>Un baño bonito empieza por detrás del azulejo. Estas fotos son de obras a medias, que es cuando se nota.</p>
+      </div>
+      <div class="pareja">
+        {pequenas.map(({ f, titulo, texto }) => (
+          <figure>
+            <Picture src={f.src} alt={f.alt} widths={[320, 480, 720]} sizes="(max-width: 820px) 46vw, 24vw" formats={['avif', 'webp']} />
+            <figcaption>
+              <h3>{titulo}</h3>
+              <p>{texto}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .rejilla {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: clamp(32px, 5vw, 88px);
+  }
+
+  .lado {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .pareja {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 8px;
+  }
+
+  figure :global(img) {
+    width: 100%;
+    object-fit: cover;
+    border-radius: var(--radio);
+  }
+
+  .grande :global(img) {
+    aspect-ratio: 4 / 5;
+    object-position: 50% 40%;
+  }
+
+  .pareja :global(img) {
+    aspect-ratio: 1;
+    object-position: 50% 30%;
+  }
+
+  figcaption {
+    margin-top: 16px;
+    padding-right: 16px;
+  }
+
+  figcaption p {
+    margin-top: 6px;
+    max-width: 46ch;
+    color: var(--gris);
+  }
+
+  @media (max-width: 820px) {
+    .rejilla {
+      grid-template-columns: 1fr;
+    }
+
+    .lado {
+      order: -1;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .pareja {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    .pareja :global(img) {
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>

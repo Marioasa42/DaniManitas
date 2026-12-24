@@ -1,73 +1,57 @@
 ---
-import type { ImageMetadata } from 'astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/Header.astro';
-import Hero from '../components/Hero.astro';
-import CircuitLine from '../components/CircuitLine.astro';
-import ServicesPanel from '../components/ServicesPanel.astro';
-import Gallery from '../components/Gallery.astro';
-import ProcessSteps from '../components/ProcessSteps.astro';
-import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
-import Lightbox from '../components/Lightbox.astro';
+import Portada from '../components/Portada.astro';
+import Servicios from '../components/Servicios.astro';
+import Alicatado from '../components/Alicatado.astro';
+import Detras from '../components/Detras.astro';
+import Proceso from '../components/Proceso.astro';
+import Preguntas from '../components/Preguntas.astro';
+import Contacto from '../components/Contacto.astro';
+import { preguntasGenerales } from '../data/servicios';
+import { preguntasSchema } from '../data/esquema';
+import type { FotoId } from '../data/fotos';
 
-const numberFromPath = (path: string) => Number(path.match(/(\d+)\.jpeg$/)?.[1] ?? 0);
-
-const lucesModules = import.meta.glob('../assets/gallery/luces/*.jpeg', { eager: true, import: 'default' });
-const lucesImages = Object.entries(lucesModules)
-  .sort(([a], [b]) => numberFromPath(a) - numberFromPath(b))
-  .map(([, mod]) => mod) as ImageMetadata[];
-
-const reformaModules = import.meta.glob('../assets/gallery/reformas/*.jpeg', { eager: true, import: 'default' });
-const reformaImages = Object.entries(reformaModules)
-  .sort(([a], [b]) => numberFromPath(a) - numberFromPath(b))
-  .map(([, mod]) => mod) as ImageMetadata[];
+const destacadas: FotoId[] = [
+  'bano-blanco-ducha-espejo-led',
+  'estanteria-tiras-led',
+  'chimenea-electrica-pared-piedra',
+  'suelo-hidraulico-circulos',
+  'bano-toallero-negro',
+  'techo-linea-led-cuadrada',
+];
 ---
 
 <BaseLayout
-  title="DaniManitas — Manitas de confianza en Madrid"
-  description="Reparaciones, instalación de iluminación y reformas en Madrid. Contacta por WhatsApp, teléfono o email."
+  titulo="Manitas en Madrid: reformas, luz y arreglos | DaniManitas"
+  descripcion="Manitas en Madrid para reformar baños y cocinas, poner suelos y azulejos, instalar luz y hacer arreglos en casa. Mándame fotos y te doy presupuesto cerrado."
+  esquema={[preguntasSchema(preguntasGenerales)]}
 >
-  <CircuitLine />
-  <Header />
+  <Portada />
+  <Servicios />
 
-  <main>
-    <Hero />
-    <ServicesPanel />
+  <section class="seccion trabajos">
+    <div class="contenedor">
+      <div class="titular">
+        <h2>Trabajos hechos en Madrid</h2>
+        <p>Son fotos de mis obras, no de catálogo. Pulsa cualquiera para verla en grande.</p>
+      </div>
+      <Alicatado fotos={destacadas} alto={330} completa />
+      <a href="/trabajos" class="boton boton--linea">Ver trabajos</a>
+    </div>
+  </section>
 
-    <Gallery
-      id="iluminacion"
-      eyebrow="Portfolio"
-      title="Iluminación"
-      lede="Instalaciones y diseño de iluminación interior y exterior."
-      images={lucesImages}
-      altPrefix="Instalación de iluminación en Madrid"
-      variant="spotlight"
-      dark
-    />
-
-    <Gallery
-      id="reformas"
-      title="Reformas"
-      lede="Transformaciones completas con acabados de calidad."
-      images={reformaImages}
-      altPrefix="Reforma de vivienda en Madrid"
-      variant="pan"
-    />
-
-    <ProcessSteps />
-    <Contact />
-  </main>
-
-  <Footer />
-
-  <a href="https://wa.me/34627014153" target="_blank" rel="noopener" class="float-whatsapp" aria-label="Escribir por WhatsApp">
-    <i class="fab fa-whatsapp"></i>
-  </a>
-
-  <Lightbox />
-
-  <script>
-    import '../scripts/motion.js';
-  </script>
+  <Detras />
+  <Proceso />
+  <Preguntas preguntas={preguntasGenerales} />
+  <Contacto />
 </BaseLayout>
+
+<style>
+  .trabajos {
+    padding-top: 0;
+  }
+
+  .boton {
+    margin-top: 40px;
+  }
+</style>

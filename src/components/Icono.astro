@@ -1,0 +1,23 @@
+---
+// Iconos de Phosphor incrustados en el HTML: sin fuente externa ni peticiones.
+import whatsapp from '@phosphor-icons/core/fill/whatsapp-logo-fill.svg?raw';
+import telefono from '@phosphor-icons/core/fill/phone-fill.svg?raw';
+import correo from '@phosphor-icons/core/fill/envelope-simple-fill.svg?raw';
+import flecha from '@phosphor-icons/core/bold/arrow-right-bold.svg?raw';
+import atras from '@phosphor-icons/core/bold/arrow-left-bold.svg?raw';
+import cerrar from '@phosphor-icons/core/bold/x-bold.svg?raw';
+import menu from '@phosphor-icons/core/bold/list-bold.svg?raw';
+import mas from '@phosphor-icons/core/bold/plus-bold.svg?raw';
+
+const iconos = { whatsapp, telefono, correo, flecha, atras, cerrar, menu, mas };
+
+interface Props {
+  nombre: keyof typeof iconos;
+  talla?: number;
+}
+
+const { nombre, talla = 22 } = Astro.props;
+const svg = iconos[nombre].replace('<svg ', `<svg width="${talla}" height="${talla}" aria-hidden="true" focusable="false" `);
+---
+
+<Fragment set:html={svg} />

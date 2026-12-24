@@ -1,0 +1,229 @@
+---
+import Icono from './Icono.astro';
+import Simbolo from '../assets/brand/simbolo.svg';
+import { servicios } from '../data/servicios';
+import { sitio, telefonoHref } from '../data/sitio';
+
+interface Props {
+  ruta: string;
+}
+
+const { ruta } = Astro.props;
+
+const enlaces = [
+  ...servicios.map((s) => ({ href: `/${s.slug}`, texto: s.menu })),
+  { href: '/trabajos', texto: 'Trabajos' },
+];
+---
+
+<header class="cabecera">
+  <div class="contenedor fila">
+    <a href="/" class="marca" aria-label="DaniManitas, inicio">
+      <Simbolo width={81} height={40} aria-hidden="true" />
+      <span>DaniManitas</span>
+    </a>
+
+    <nav class="menu-ancho" aria-label="Principal">
+      <ul>
+        {enlaces.map((e) => (
+          <li><a href={e.href} aria-current={ruta === e.href ? 'page' : undefined}>{e.texto}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <a href={telefonoHref} class="llamar">
+      <Icono nombre="telefono" talla={18} />
+      <span>{sitio.telefonoVisible}</span>
+    </a>
+
+    <button type="button" class="abrir" popovertarget="menu-movil" aria-label="Abrir menú">
+      <Icono nombre="menu" talla={26} />
+    </button>
+  </div>
+</header>
+
+<nav id="menu-movil" class="menu-movil sobre-azul" popover aria-label="Menú">
+  <button type="button" class="cerrar" popovertarget="menu-movil" popovertargetaction="hide" aria-label="Cerrar menú">
+    <Icono nombre="cerrar" talla={26} />
+  </button>
+  <ul>
+    {enlaces.map((e) => (
+      <li><a href={e.href} aria-current={ruta === e.href ? 'page' : undefined}>{e.texto}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--blanco);
+    border-bottom: 1px solid var(--junta);
+    view-transition-name: cabecera;
+  }
+
+  .fila {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: var(--cabecera);
+  }
+
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-right: auto;
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+  }
+
+  .menu-ancho ul {
+    display: flex;
+    gap: clamp(16px, 1.9vw, 30px);
+  }
+
+  .menu-ancho a {
+    display: block;
+    padding-block: 10px;
+    font-weight: 550;
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: border-color 0.2s;
+  }
+
+  .menu-ancho a:hover {
+    border-color: var(--verde);
+  }
+
+  .menu-ancho a[aria-current] {
+    border-color: var(--azul);
+  }
+
+  .llamar {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 46px;
+    padding-inline: 16px;
+    border-radius: var(--radio);
+    background: var(--azul);
+    color: var(--blanco);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s;
+  }
+
+  .llamar:hover {
+    background: var(--azul-claro);
+  }
+
+  .abrir,
+  .cerrar {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .abrir {
+    display: none;
+    margin-right: -11px;
+  }
+
+  .menu-movil {
+    inset: 0 0 0 auto;
+    width: min(86vw, 380px);
+    height: 100dvh;
+    padding: 12px 24px 32px;
+    border: 0;
+    background: var(--azul);
+    color: var(--blanco);
+    overflow-y: auto;
+    transition: translate 0.35s var(--salida), display 0.35s allow-discrete, overlay 0.35s allow-discrete;
+    translate: 100% 0;
+  }
+
+  .menu-movil:popover-open {
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .menu-movil:popover-open {
+      translate: 100% 0;
+    }
+  }
+
+  .menu-movil::backdrop {
+    background: rgb(11 34 64 / 0.5);
+  }
+
+  .menu-movil .cerrar {
+    margin: 0 -11px 16px auto;
+  }
+
+  .menu-movil a {
+    display: block;
+    padding: 12px 0;
+    font-family: var(--display);
+    font-size: 1.75rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .menu-movil a[aria-current] {
+    color: var(--luz);
+  }
+
+  @media (max-width: 1080px) {
+    .menu-ancho {
+      display: none;
+    }
+
+    .abrir {
+      display: grid;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .llamar {
+      width: 46px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .llamar span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .fila {
+      gap: 10px;
+    }
+
+    .marca {
+      font-size: 1.35rem;
+      gap: 10px;
+    }
+
+    .marca :global(svg) {
+      width: 65px;
+      height: 32px;
+    }
+  }
+</style>
