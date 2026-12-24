@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout titulo="Página no encontrada | DaniManitas" descripcion="Esta página no existe." indexar={false}>
+  <section class="seccion">
+    <div class="contenedor">
+      <h1>Aquí no hay nada que arreglar</h1>
+      <p>Esta página no existe o ha cambiado de sitio. Desde el inicio llegas a todos los servicios.</p>
+      <a href="/" class="boton">Ir al inicio</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  h1 {
+    max-width: 14ch;
+  }
+
+  p {
+    margin-block: 20px 32px;
+    max-width: 46ch;
+    font-size: 1.1875rem;
+    color: var(--gris);
+  }
+</style>

@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Alicatado from '../components/Alicatado.astro';
+import Contacto from '../components/Contacto.astro';
+import { categorias, foto, todasLasFotos } from '../data/fotos';
+import { migas } from '../data/esquema';
+
+const portada = foto('cocina-abierta-isla-piedra-verde');
+const filtros = [['todo', 'Todo'], ...Object.entries(categorias)];
+---
+
+<BaseLayout
+  titulo="Trabajos realizados en Madrid | DaniManitas"
+  descripcion="Fotos reales de baños, cocinas, suelos, azulejos e iluminación hechos en Madrid por DaniManitas, terminados y en plena obra."
+  imagen={portada.src}
+  imagenAlt={portada.alt}
+  esquema={[
+    migas([
+      { nombre: 'Inicio', ruta: '/' },
+      { nombre: 'Trabajos', ruta: '/trabajos' },
+    ]),
+  ]}
+>
+  <section class="trabajos">
+    <div class="contenedor">
+      <h1>Trabajos hechos en Madrid</h1>
+      <p class="intro">Baños, cocinas, suelos y luz. Algunas fotos son del resultado y otras de la obra a medias, para que veas también lo que queda detrás.</p>
+
+      <noscript><style is:inline>.filtros { display: none !important; }</style></noscript>
+      <fieldset class="filtros" data-filtros>
+        <legend>Ver solo</legend>
+        {filtros.map(([valor, nombre], i) => (
+          <label>
+            <input type="radio" name="categoria" value={valor} checked={i === 0} />
+            <span>{nombre}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <Alicatado fotos={todasLasFotos.map((f) => f.id)} alto={320} urgentes={2} />
+    </div>
+  </section>
+
+  <Contacto />
+</BaseLayout>
+
+<style>
+  .trabajos {
+    padding-block: clamp(40px, 5vw, 80px) var(--seccion);
+  }
+
+  h1 {
+    max-width: 16ch;
+    font-size: clamp(2.6rem, 5vw, 4.75rem);
+  }
+
+  .intro {
+    margin-top: 20px;
+    max-width: 54ch;
+    font-size: 1.1875rem;
+    color: var(--gris);
+  }
+
+  .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 36px 32px;
+    padding: 0;
+    border: 0;
+  }
+
+
+  .filtros legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .filtros label {
+    position: relative;
+  }
+
+  .filtros input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .filtros span {
+    display: block;
+    padding: 10px 18px;
+    border: 2px solid var(--junta);
+    border-radius: var(--radio);
+    font-weight: 550;
+    line-height: 1.3;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .filtros label:hover span {
+    border-color: var(--azul);
+  }
+
+  .filtros input:checked + span {
+    background: var(--azul);
+    border-color: var(--azul);
+    color: var(--blanco);
+  }
+
+  .filtros input:focus-visible + span {
+    outline: 3px solid var(--azul);
+    outline-offset: 3px;
+  }
+</style>
+
+<script>
+  const filtros = document.querySelector<HTMLFieldSetElement>('[data-filtros]');
+  const piezas = document.querySelectorAll<HTMLElement>('[data-alicatado] > li');
+
+  if (filtros) {
+    filtros.addEventListener('change', (e) => {
+      const elegida = (e.target as HTMLInputElement).value;
+      const aplicar = () => piezas.forEach((p) => (p.hidden = elegida !== 'todo' && p.dataset.categoria !== elegida));
+      const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (document.startViewTransition && !quieto) document.startViewTransition(aplicar);
+      else aplicar();
+    });
+  }
+</script>
